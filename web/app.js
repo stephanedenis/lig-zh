@@ -144,11 +144,38 @@ function showView(view) {
 
 /* ---------- hero, stats, lessons ---------- */
 
+function wordCodes(text) {
+  const codes = [];
+  let index = 0;
+  while (index < text.length) {
+    if (!HAN.test(text[index])) {
+      index += 1;
+      continue;
+    }
+    let matched = null;
+    for (let length = Math.min(4, text.length - index); length >= 1; length -= 1) {
+      const piece = text.slice(index, index + length);
+      const word = lex.words.find((candidate) => candidate.w === piece && candidate.codes.length === length);
+      if (word) {
+        matched = word;
+        break;
+      }
+    }
+    if (matched) {
+      codes.push(...matched.codes);
+      index += matched.codes.length;
+    } else {
+      const info = lex.chars[text[index]];
+      codes.push(info ? info.default : '');
+      index += 1;
+    }
+  }
+  return codes;
+}
+
 function setupHero() {
   const sample = '我是学生。';
-  const codes = [...sample]
-    .filter((char) => HAN.test(char))
-    .map((char) => lex.chars[char]?.default || '');
+  const codes = wordCodes(sample);
   $('#hero-code').innerHTML = codes.map(codeHTML).join(' ');
 }
 
