@@ -39,6 +39,21 @@
 <h1>Lig-ZH — browser test</h1>
 <p>This page checks the two things a browser can check without a shaping engine: that the two font files load, and that the annotated glyphs carry the pinyin code (a wider advance, which <code>ss01</code> removes). The polyphony rules themselves are covered by the Python + HarfBuzz tests.</p>
 
+      <section class="tone-chart test-tone-chart" id="tone-chart test-tone-chart" aria-labelledby="tone-chart test-tone-chart-title">
+        <div class="tone-chart test-tone-chart-head">
+          <p class="eyebrow">The five tones</p>
+          <h2 id="tone-chart test-tone-chart-title">What the digit means.</h2>
+          <p class="tone-chart test-tone-chart-note">The tone is the first number after the pinyin: <code>ma1a</code> is high, <code>ma5a</code> is neutral. <strong>5 = neutral</strong>: no contour, unstressed — the syllable stays light.</p>
+        </div>
+        <ol class="tone-list">
+          <li><span class="tone-dot t1" aria-hidden="true"></span><span class="tone-name"><strong>1</strong> high flat</span><span class="tone-example" lang="zh-Hans">妈 <code>ma1a</code> mā</span></li>
+          <li><span class="tone-dot t2" aria-hidden="true"></span><span class="tone-name"><strong>2</strong> rising</span><span class="tone-example" lang="zh-Hans">麻 <code>ma2a</code> má</span></li>
+          <li><span class="tone-dot t3" aria-hidden="true"></span><span class="tone-name"><strong>3</strong> dipping</span><span class="tone-example" lang="zh-Hans">马 <code>ma3a</code> mǎ</span></li>
+          <li><span class="tone-dot t4" aria-hidden="true"></span><span class="tone-name"><strong>4</strong> falling</span><span class="tone-example" lang="zh-Hans">骂 <code>ma4a</code> mà</span></li>
+          <li><span class="tone-dot t5" aria-hidden="true"></span><span class="tone-name"><strong>5</strong> neutral</span><span class="tone-example" lang="zh-Hans">吗 <code>ma5a</code> ma</span></li>
+        </ol>
+      </section>
+
 <div id="summary">Running…</div>
 <table>
   <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>

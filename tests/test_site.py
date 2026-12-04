@@ -52,8 +52,9 @@ def test_html(root):
     assert "calt" in html
     for anchor in ("view-read", "view-table", "view-quiz", "view-paste"):
         assert f'id="{anchor}"' in html
-    for field in ("hero-sample", "lesson", "table-body", "quiz-options", "paste-editor", "toast"):
+    for field in ("hero-sample", "lesson", "table-body", "quiz-options", "paste-editor", "toast", "tone-chart"):
         assert f'id="{field}"' in html
+    assert "5 = neutral" in html
 
 
 def test_test_page(root):
@@ -62,6 +63,7 @@ def test_test_page(root):
     assert "ss01" in html
     assert "document.fonts" in html
     assert "dist/fonts.css" in html
+    assert "tone-chart" in html
 
 
 def test_fonts_css(root):

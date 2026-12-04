@@ -59,6 +59,20 @@ The code belongs to this project. It is not a standard, and it is scoped to the
 2 632 characters below; it is meant to be read, copied into flashcards, and
 typed in the quiz.
 
+### Tone chart
+
+| Digit | Contour | Example | Note |
+|---|---|---|---|
+| **1** | high, flat | 妈 `ma1a` mā | |
+| **2** | rising | 麻 `ma2a` má | |
+| **3** | dipping | 马 `ma3a` mǎ | |
+| **4** | falling | 骂 `ma4a` mà | |
+| **5** | neutral | 吗 `ma5a` ma | **no contour, unstressed** |
+
+The digit `5` is the **neutral tone** — the syllable is light, without a tone
+contour (的 `de5a`, 了 `le5a`, 吗 `ma5a`, 得 `de5c`). The demo and the browser test
+both carry this chart; the site also colours the digit in every copied code.
+
 ## The font
 
 Each covered character gets an annotated variant built from the Noto Sans SC

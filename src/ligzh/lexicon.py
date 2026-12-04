@@ -8,7 +8,7 @@ from .codes import CodeTable
 from .data import Word
 
 SCHEME = "pinyin + tone digit (1-5) + homophone letter"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 
 def _word_json(word: Word, table: CodeTable) -> dict:

@@ -432,3 +432,31 @@ body.plain .hero-code { display: none; }
   .line .hanzi { color: #000; }
   code { border: 0; background: transparent; }
 }
+
+/* ---------- tone chart ---------- */
+.tone-chart {
+  margin: 2rem 0 0; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--white); padding: 1.1rem 1.25rem;
+}
+.tone-chart-head h2 { margin: 0.1rem 0 0.3rem; font-size: 24px; }
+.tone-chart-note { margin: 0; max-width: 720px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
+.tone-list {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.55rem; list-style: none; padding: 0; margin: 0.9rem 0 0;
+}
+.tone-list li {
+  display: flex; flex-direction: column; gap: 0.18rem;
+  border-top: 2px solid var(--line); padding-top: 0.45rem;
+}
+.tone-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.tone-dot.t1 { background: var(--tone1); }
+.tone-dot.t2 { background: var(--tone2); }
+.tone-dot.t3 { background: var(--tone3); }
+.tone-dot.t4 { background: var(--tone4); }
+.tone-dot.t5 { background: var(--tone5); }
+.tone-name { font-size: 11.5px; color: var(--ink-soft); }
+.tone-name strong { font-family: var(--mono); font-size: 12px; margin-right: 0.15rem; }
+.tone-example { font-size: 10.5px; color: var(--muted); }
+.tone-example code { font-size: 9.5px; }
+.test-tone-chart { margin: 1.2rem 0 1rem; }
+@media (max-width: 860px) { .tone-list { grid-template-columns: 1fr 1fr; } }
