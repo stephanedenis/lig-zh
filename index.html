@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lig-ZH — Read Chinese with its sound</title>
+  <meta name="description" content="A self-annotating Simplified Chinese font. Every character carries its pinyin, its tone digit and a homophone letter — under the character, in the font itself. HSK 1–6.">
+  <meta name="theme-color" content="#f6f1e7">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="dist/LigZH-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="dist/fonts.css">
+  <link rel="stylesheet" href="web/style.css">
+  <script type="module" src="web/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Lig-ZH home">
+      <span class="seal" aria-hidden="true">字音</span>
+      <span class="brand-text">
+        <strong>Lig-ZH</strong>
+        <span>Read Chinese, with its sound.</span>
+      </span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" type="button" data-view-target="read" aria-selected="true">Read</button>
+      <button class="tab" type="button" data-view-target="table" aria-selected="false">Table</button>
+      <button class="tab" type="button" data-view-target="quiz" aria-selected="false">Quiz</button>
+      <button class="tab" type="button" data-view-target="paste" aria-selected="false">Paste</button>
+      <a class="tab tab-link" href="https://github.com/stephanedenis/lig-zh" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="view" id="view-read" data-view="read">
+      <section class="hero">
+        <p class="eyebrow">A self-annotating Chinese font · HSK 1–6</p>
+        <h1>Read Chinese,<br><em>with its sound.</em></h1>
+        <p class="lede">Every character carries its pinyin, its tone digit and a letter that tells homophones apart — right under the character, in the font itself. The text stays Chinese: it copies, searches and reads exactly as before.</p>
+        <div class="hero-sample hanzi" id="hero-sample" lang="zh-Hans">我是学生。</div>
+        <p class="hero-code" id="hero-code" aria-label="Pinyin codes"></p>
+        <p class="hero-en">I am a student.</p>
+        <div class="hero-actions">
+          <button class="button primary" type="button" data-jump="read">Read a lesson</button>
+          <button class="button" type="button" data-jump="paste">Try your own text</button>
+          <button class="button ghost" type="button" data-jump="how">How it works</button>
+        </div>
+      </section>
+
+      <section class="read-grid" aria-labelledby="reader-title">
+        <aside class="controls" aria-label="Reading controls">
+          <div class="field">
+            <label for="lesson-select">Lesson</label>
+            <select id="lesson-select"></select>
+          </div>
+          <div class="field">
+            <label for="size">Character size <output id="size-output">44 px</output></label>
+            <input id="size" type="range" min="24" max="72" step="2" value="44">
+          </div>
+          <div class="field checkbox-field">
+            <input id="plain" type="checkbox">
+            <label for="plain">Hide the pinyin <span class="hint">plain characters</span></label>
+          </div>
+          <p class="control-note">The pinyin is drawn by the font, not typed. At small sizes, enlarge the text with the slider.</p>
+          <div class="control-stat">
+            <span class="stat-number" id="control-chars">2 632</span>
+            <span class="stat-label">characters covered<br>HSK 1–6</span>
+          </div>
+        </aside>
+
+        <div class="reader">
+          <div class="reader-head">
+            <div>
+              <p class="reader-kicker" id="lesson-level">HSK 1</p>
+              <h2 id="reader-title">Greetings</h2>
+            </div>
+            <button class="button small" type="button" id="speak-lesson">Listen</button>
+          </div>
+          <div id="lesson" class="lesson"></div>
+          <p class="reader-note">Each line is set in <strong>Lig-ZH</strong>. The code under each character is the reading: pinyin, tone digit, homophone letter.</p>
+        </div>
+      </section>
+
+      <section class="how" id="how" aria-labelledby="how-title">
+        <div class="section-head">
+          <p class="eyebrow">The idea</p>
+          <h2 id="how-title">One character, one sound — written under it.</h2>
+        </div>
+        <div class="how-grid">
+          <article class="how-card">
+            <span class="how-number">01</span>
+            <h3>The font annotates</h3>
+            <p>Each covered character is replaced by a composite glyph: the character, then a small <strong>pinyin + tone + letter</strong> code below the baseline. No ruby, no JavaScript, no extra text.</p>
+          </article>
+          <article class="how-card">
+            <span class="how-number">02</span>
+            <h3>The tone is a digit</h3>
+            <p><strong>1</strong> high, <strong>2</strong> rising, <strong>3</strong> dipping, <strong>4</strong> falling, <strong>5</strong> neutral. The digit is part of the code, so it survives copy-paste of a screenshot and stays unambiguous.</p>
+          </article>
+          <article class="how-card">
+            <span class="how-number">03</span>
+            <h3>The letter breaks ties</h3>
+            <p>Pinyin and tone still leave homophones: <strong>是</strong> is <code>shi4a</code>, <strong>事</strong> is <code>shi4b</code>, <strong>试</strong> is <code>shi4g</code>. The letter is the homophone index inside the group, assigned by frequency.</p>
+          </article>
+          <article class="how-card">
+            <span class="how-number">04</span>
+            <h3>The word chooses the reading</h3>
+            <p>A font cannot parse Chinese, so it knows the words it was taught. A <code>calt</code> rule switches the glyph inside the 5 000 HSK words: <strong>银行</strong> is <em>háng</em>, <strong>音乐</strong> is <em>yuè</em>, <strong>便宜</strong> is <em>pián yi</em>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="legend" aria-labelledby="legend-title">
+        <div class="section-head">
+          <p class="eyebrow">The code</p>
+          <h2 id="legend-title">How to read <code>shi4a</code>.</h2>
+        </div>
+        <div class="legend-grid">
+          <article class="legend-card code-anatomy">
+            <p class="legend-label">Anatomy</p>
+            <p class="big-code" id="legend-code"><span class="syl">shi</span><span class="tone t4">4</span><span class="letter">a</span></p>
+            <dl class="anatomy">
+              <div><dt>pinyin</dt><dd>The syllable, without its tone mark.</dd></div>
+              <div><dt>tone</dt><dd>A digit from 1 to 5; 5 is the neutral tone.</dd></div>
+              <div><dt>letter</dt><dd>The homophone index inside the same pinyin and tone. 是 <code>shi4a</code>, 事 <code>shi4b</code>, 试 <code>shi4g</code>.</dd></div>
+            </dl>
+          </article>
+
+          <article class="legend-card">
+            <p class="legend-label">Tones</p>
+            <table class="tone-table">
+              <thead><tr><th>Tone</th><th>Contour</th><th>Example</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tone t1">1</span></td><td>high, flat</td><td>妈 <code>ma1a</code> mā</td></tr>
+                <tr><td><span class="tone t2">2</span></td><td>rising</td><td>麻 <code>ma2a</code> má</td></tr>
+                <tr><td><span class="tone t3">3</span></td><td>dipping</td><td>马 <code>ma3a</code> mǎ</td></tr>
+                <tr><td><span class="tone t4">4</span></td><td>falling</td><td>骂 <code>ma4a</code> mà</td></tr>
+                <tr><td><span class="tone t5">5</span></td><td>neutral</td><td>吗 <code>ma5a</code> ma</td></tr>
+              </tbody>
+            </table>
+            <p class="legend-note">The tone table uses the classic <em>mā má mǎ mà ma</em> series; the codes are illustrative. In the font, the digit is drawn in the same ink as the pinyin.</p>
+          </article>
+
+          <article class="legend-card">
+            <p class="legend-label">The letter</p>
+            <p class="legend-text">Letters are assigned by frequency inside each <code>pinyin + tone</code> group: the most frequent character gets <code>a</code>. Then the table is frozen in <code>data/codes.tsv</code>, so adding a word appends the next letter instead of renumbering the old ones.</p>
+            <p class="letter-row" lang="zh-Hans"><span>是</span><code>shi4a</code> <span>事</span><code>shi4b</code> <span>市</span><code>shi4c</code> <span>视</span><code>shi4e</code> <span>室</span><code>shi4f</code> <span>试</span><code>shi4g</code></p>
+            <p class="legend-note">Beyond 26 homophones the letter becomes <code>aa</code>, <code>ab</code>… The largest group in HSK 1–6 has 19 members, so the two-letter case is not used yet.</p>
+          </article>
+
+          <article class="legend-card">
+            <p class="legend-label">Polyphony</p>
+            <p class="legend-text">The character alone has a default reading. The word can override it:</p>
+            <ul class="poly-list" lang="zh-Hans">
+              <li><strong>银行</strong> yín <em>háng</em> — bank <span class="muted">vs</span> <strong>行走</strong> xíng zǒu — to walk</li>
+              <li><strong>音乐</strong> yīn <em>yuè</em> — music <span class="muted">vs</span> <strong>快乐</strong> kuài <em>lè</em> — happy</li>
+              <li><strong>便宜</strong> <em>pián yi</em> — cheap <span class="muted">vs</span> <strong>方便</strong> fāng biàn — convenient</li>
+              <li><strong>头发</strong> <em>tóu fa</em> — hair <span class="muted">vs</span> <strong>发现</strong> fā xiàn — to discover</li>
+            </ul>
+            <p class="legend-note">These switches are OpenType <code>calt</code> rules for the HSK words. Outside the list, the default reading is shown.</p>
+          </article>
+
+          <article class="legend-card">
+            <p class="legend-label">Erhua and ü</p>
+            <p class="legend-text">The erhua suffix is not a reading: it has no tone and no letter. <strong>一会儿</strong> yī huì <strong>r</strong> draws a bare <code>r</code> under 儿. The umlaut stays visible: <strong>女</strong> nǚ is <code>nü3?</code> — the actual letter comes from the table.</p>
+            <p class="legend-note">In the font, 儿 keeps its full reading <code>er2…</code> by default; the <code>calt</code> rule switches it to the suffix inside the erhua words.</p>
+          </article>
+
+          <article class="legend-card">
+            <p class="legend-label">Two fonts</p>
+            <p class="legend-text"><strong>Lig-ZH</strong> is the annotated font. <strong>Lig-ZH Plain</strong> is the same Noto Sans SC subset without the codes. The annotated font also carries <code>ss01</code>, which hides the codes on demand.</p>
+            <p class="legend-note">The annotated WOFF2 is 0.42 MB; the plain one is 0.37 MB. Both are subsets of Noto Sans SC, under the SIL OFL 1.1.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="coverage" aria-labelledby="coverage-title">
+        <div class="section-head">
+          <p class="eyebrow">Coverage and limits</p>
+          <h2 id="coverage-title">What the font knows, and what it does not.</h2>
+        </div>
+        <div class="stats" id="stats">
+          <div class="stat"><span class="stat-number" id="stat-chars">2 632</span><span class="stat-label">characters</span></div>
+          <div class="stat"><span class="stat-number" id="stat-words">5 000</span><span class="stat-label">HSK words</span></div>
+          <div class="stat"><span class="stat-number" id="stat-codes">2 848</span><span class="stat-label">reading codes</span></div>
+          <div class="stat"><span class="stat-number" id="stat-rules">382</span><span class="stat-label">polyphony rules</span></div>
+          <div class="stat"><span class="stat-number" id="stat-size">0.42</span><span class="stat-label">MB WOFF2</span></div>
+        </div>
+        <div class="limits">
+          <div>
+            <h3>Covered</h3>
+            <p>The 2 632 simplified characters of the 5 000 HSK 1–6 words. A text made of HSK vocabulary gets a pinyin code under every character.</p>
+          </div>
+          <div>
+            <h3>Not covered</h3>
+            <p>Characters outside HSK 1–6 fall back to the system font, with no pinyin. The paste box reports how many characters of your text are known.</p>
+          </div>
+          <div>
+            <h3>Default readings</h3>
+            <p>A polyphonic character outside the 5 000 HSK words shows its default reading, which is the most frequent in the lexicon. 行 alone is <em>xíng</em>; 银行 is <em>háng</em> because 银行 is a known word.</p>
+          </div>
+          <div>
+            <h3>The annotations are not text</h3>
+            <p>The pinyin is drawn by the font. Copying the text gives the Chinese characters, not the codes. The Table tab is the place to copy a code.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-table" data-view="table" hidden>
+      <div class="section-head">
+        <p class="eyebrow">The lexicon</p>
+        <h1>Words and characters, with their codes.</h1>
+        <p class="lede">5 000 HSK words and 2 632 characters. Search a character, a word, a code, a pinyin or an English meaning.</p>
+      </div>
+      <div class="table-toolbar">
+        <div class="search-field">
+          <label class="visually-hidden" for="table-query">Search</label>
+          <input id="table-query" type="search" placeholder="Search 是, shi4a, yín háng, bank…" autocomplete="off">
+        </div>
+        <div class="segmented" id="table-mode" role="group" aria-label="Mode">
+          <button type="button" class="active" data-table-mode="words" aria-pressed="true">Words</button>
+          <button type="button" data-table-mode="chars" aria-pressed="false">Characters</button>
+        </div>
+      </div>
+      <div class="chips" id="table-level" role="group" aria-label="HSK level">
+        <button type="button" class="active" data-level="0" aria-pressed="true">All</button>
+        <button type="button" data-level="1" aria-pressed="false">HSK 1</button>
+        <button type="button" data-level="2" aria-pressed="false">HSK 2</button>
+        <button type="button" data-level="3" aria-pressed="false">HSK 3</button>
+        <button type="button" data-level="4" aria-pressed="false">HSK 4</button>
+        <button type="button" data-level="5" aria-pressed="false">HSK 5</button>
+        <button type="button" data-level="6" aria-pressed="false">HSK 6</button>
+      </div>
+      <div class="table-wrap">
+        <table class="lexicon-table">
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span id="table-count" aria-live="polite"></span>
+        <div class="pager">
+          <button type="button" class="button small" id="table-prev">Previous</button>
+          <button type="button" class="button small" id="table-next">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-quiz" data-view="quiz" hidden>
+      <div class="section-head">
+        <p class="eyebrow">Practice</p>
+        <h1>Learn the code by using it.</h1>
+        <p class="lede">Three drills: character to code, code to character, meaning to word. The score is kept in your browser.</p>
+      </div>
+      <div class="chips" id="quiz-mode" role="group" aria-label="Quiz mode">
+        <button type="button" class="active" data-quiz-mode="char-code" aria-pressed="true">Character → code</button>
+        <button type="button" data-quiz-mode="code-char" aria-pressed="false">Code → character</button>
+        <button type="button" data-quiz-mode="en-word" aria-pressed="false">Meaning → word</button>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-meta">
+          <span id="quiz-mode-label">Character → code</span>
+          <span class="quiz-scoreline">Score <strong id="quiz-score">0</strong> · Streak <strong id="quiz-streak">0</strong> · Best <strong id="quiz-best">0</strong></span>
+        </div>
+        <div class="quiz-prompt" id="quiz-prompt" aria-live="polite"></div>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback" aria-live="polite"></div>
+        <div class="quiz-actions">
+          <button type="button" class="button primary" id="quiz-next">Next question</button>
+          <button type="button" class="button ghost" id="quiz-reset">Reset score</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-paste" data-view="paste" hidden>
+      <div class="section-head">
+        <p class="eyebrow">Your text</p>
+        <h1>Paste Chinese. Read the sound.</h1>
+        <p class="lede">The font annotates every character it knows. Type or paste below — the text stays editable, and the codes appear under the characters.</p>
+      </div>
+      <div class="paste-toolbar">
+        <button type="button" class="button small" id="paste-example">Load an example</button>
+        <button type="button" class="button small ghost" id="paste-clear">Clear</button>
+        <span class="paste-coverage" id="paste-coverage" aria-live="polite"></span>
+      </div>
+      <div class="paste-shell">
+        <div id="paste-editor" class="hanzi paste-editor" contenteditable="true" spellcheck="false" lang="zh-Hans" role="textbox" aria-multiline="true" aria-label="Chinese text to annotate"></div>
+      </div>
+      <p class="paste-note" id="paste-note">Known characters get a code; unknown characters fall back to the system font. The <code>calt</code> rules use the 5 000 HSK words for polyphony.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <p class="footer-title"><span class="seal small" aria-hidden="true">字音</span> <strong>Lig-ZH</strong> 0.1</p>
+      <p>2 632 characters · 5 000 HSK words · 2 848 codes · 382 polyphony rules.</p>
+      <p class="footer-small">The font is a derivative of <a href="https://fonts.google.com/noto/specimen/Noto+Sans+SC" rel="noopener">Noto Sans SC</a>, under the SIL OFL 1.1. The code is MIT; the data is CC BY-SA 4.0. Built with fontTools, HarfBuzz and wordfreq.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/stephanedenis/lig-zh" rel="noopener">Source</a>
+      <a href="test.html">Browser test</a>
+      <a href="https://github.com/stephanedenis/lig-fr" rel="noopener">Lig-FR</a>
+      <a href="https://github.com/stephanedenis/lig-en" rel="noopener">Lig-EN</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

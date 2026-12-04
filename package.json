@@ -1,0 +1,11 @@
+{
+  "name": "lig-zh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lig-ZH: a self-annotating Simplified Chinese font.",
+  "scripts": {
+    "check": "node --check web/app.js",
+    "test": "node --check web/app.js"
+  }
+}

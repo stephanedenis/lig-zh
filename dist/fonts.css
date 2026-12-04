@@ -1,0 +1,15 @@
+@font-face {
+  font-family: "Lig-ZH";
+  src: url("LigZH-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lig-ZH Plain";
+  src: url("LigZHPlain-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

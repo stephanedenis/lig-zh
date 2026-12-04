@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lig-ZH — browser test</title>
+<link rel="stylesheet" href="dist/fonts.css">
+<style>
+  :root { --paper:#f6f1e7; --ink:#1c1b19; --muted:#7c7568; --line:#d9cfbc; --cinnabar:#a63a2b; --jade:#3f6f5f; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 900px; padding: 2.5rem 1.5rem 4rem; background: var(--paper); color: var(--ink);
+    font: 15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 400; font-size: 2.2rem; margin: 0 0 .4rem; }
+  h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 400; font-size: 1.4rem; margin-top: 2rem; }
+  p { color: #423e37; max-width: 700px; }
+  a { color: var(--cinnabar); }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .88em; background: #ece4d5; padding: .05em .3em; border-radius: 4px; }
+  #summary { margin: 1.2rem 0 .8rem; padding: .8rem 1rem; border-radius: 10px; border: 1px solid var(--line); background: #fffdf8; font-size: 13px; }
+  #summary.pass { border-color: var(--jade); }
+  #summary.fail { border-color: var(--cinnabar); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: .55rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: #ece4d5; }
+  tr:last-child td { border-bottom: 0; }
+  .ok { color: var(--jade); font-weight: 600; }
+  .no { color: var(--cinnabar); font-weight: 600; }
+  .samples { display: grid; gap: .6rem; margin-top: .8rem; }
+  .sample { border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; padding: .8rem 1rem; }
+  .sample .hanzi { font-family: "Lig-ZH", "Noto Sans SC", sans-serif; font-feature-settings: "calt" 1; font-size: 56px; line-height: 1.9; }
+  .sample .label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  button { margin-top: 1.2rem; border: 1px solid var(--line); background: #fffdf8; color: var(--ink);
+    border-radius: 999px; padding: .55rem .9rem; font: inherit; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: var(--ink); }
+  pre { margin-top: .8rem; padding: .8rem 1rem; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; font-size: 11px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Lig-ZH — browser test</h1>
+<p>This page checks the two things a browser can check without a shaping engine: that the two font files load, and that the annotated glyphs carry the pinyin code (a wider advance, which <code>ss01</code> removes). The polyphony rules themselves are covered by the Python + HarfBuzz tests.</p>
+
+<div id="summary">Running…</div>
+<table>
+  <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+  <tbody id="results"></tbody>
+</table>
+
+<h2>Samples</h2>
+<p>The same string in the annotated font. Each character should carry its pinyin, tone digit and letter underneath.</p>
+<div class="samples" id="samples"></div>
+
+<h2>Report</h2>
+<p>Copy this report into an issue if a check fails.</p>
+<button type="button" id="copy">Copy the report</button>
+<pre id="report"></pre>
+
+<script>
+(async () => {
+  const results = [];
+  const add = (name, pass, detail) => {
+    results.push({ name, pass, detail });
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${name}</td><td class="${pass ? 'ok' : 'no'}">${pass ? 'pass' : 'fail'}</td><td>${detail}</td>`;
+    document.getElementById('results').appendChild(row);
+  };
+
+  const measure = (text, family, features = '') => {
+    const span = document.createElement('span');
+    span.textContent = text;
+    span.style.cssText = `position:absolute;left:-9999px;top:0;white-space:nowrap;font-size:64px;font-family:${family};font-feature-settings:${features || 'normal'};font-weight:400;`;
+    document.body.appendChild(span);
+    const width = span.getBoundingClientRect().width;
+    span.remove();
+    return width;
+  };
+
+  await document.fonts.load('64px "Lig-ZH"');
+  await document.fonts.load('64px "Lig-ZH Plain"');
+
+  const loaded = document.fonts.check('64px "Lig-ZH"');
+  add('Lig-ZH loads', loaded, loaded ? 'document.fonts.check returns true' : 'the annotated font did not load');
+
+  const plainLoaded = document.fonts.check('64px "Lig-ZH Plain"');
+  add('Lig-ZH Plain loads', plainLoaded, plainLoaded ? 'document.fonts.check returns true' : 'the plain font did not load');
+
+  const annotated = measure('窗', '"Lig-ZH"');
+  const plain = measure('窗', '"Lig-ZH Plain"');
+  const wider = annotated > plain * 1.02;
+  add('The code widens the glyph', wider,
+    `窗: annotated ${annotated.toFixed(1)} px vs plain ${plain.toFixed(1)} px (${(100 * (annotated / plain - 1)).toFixed(1)} %)`);
+
+  const hidden = measure('窗', '"Lig-ZH"', '"ss01" 1');
+  const hiddenOk = hidden < annotated * 0.99 && Math.abs(hidden - plain) < plain * 0.02;
+  add('ss01 hides the code', hiddenOk,
+    `ss01 ${hidden.toFixed(1)} px vs annotated ${annotated.toFixed(1)} px, plain ${plain.toFixed(1)} px`);
+
+  const passed = results.filter((result) => result.pass).length;
+  const summary = document.getElementById('summary');
+  summary.textContent = `${passed}/${results.length} checks passed.`;
+  summary.className = passed === results.length ? 'pass' : 'fail';
+
+  const samples = ['学生', '银行', '音乐', '便宜', '一会儿', '头发'];
+  const holder = document.getElementById('samples');
+  samples.forEach((text) => {
+    const card = document.createElement('div');
+    card.className = 'sample';
+    card.innerHTML = `<div class="label">${text}</div><div class="hanzi" lang="zh-Hans">${text}</div>`;
+    holder.appendChild(card);
+  });
+
+  const report = {
+    url: location.href,
+    userAgent: navigator.userAgent,
+    fonts: document.fonts ? [...document.fonts].map((face) => `${face.family} ${face.status}`) : [],
+    results,
+    widths: { annotated, plain, ss01: hidden },
+  };
+  document.getElementById('report').textContent = JSON.stringify(report, null, 2);
+  document.getElementById('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
+      document.getElementById('copy').textContent = 'Copied.';
+    } catch (error) {
+      document.getElementById('copy').textContent = 'Copy failed.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

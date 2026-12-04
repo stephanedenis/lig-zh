@@ -1,0 +1,115 @@
+[
+  {
+    "id": "01",
+    "title": "Greetings",
+    "level": 1,
+    "lines": [
+      { "zh": "你好！", "en": "Hello!" },
+      { "zh": "你好吗？", "en": "How are you?" },
+      { "zh": "我很好，谢谢。", "en": "I am fine, thank you." },
+      { "zh": "再见！", "en": "Goodbye!" }
+    ]
+  },
+  {
+    "id": "02",
+    "title": "Introducing yourself",
+    "level": 1,
+    "lines": [
+      { "zh": "我是学生。", "en": "I am a student." },
+      { "zh": "你是老师吗？", "en": "Are you a teacher?" },
+      { "zh": "我不是老师，我是学生。", "en": "I am not a teacher; I am a student." },
+      { "zh": "他是医生。", "en": "He is a doctor." }
+    ]
+  },
+  {
+    "id": "03",
+    "title": "Numbers",
+    "level": 1,
+    "lines": [
+      { "zh": "我有三个朋友。", "en": "I have three friends." },
+      { "zh": "我家有四个人。", "en": "There are four people in my family." },
+      { "zh": "现在几点？", "en": "What time is it?" },
+      { "zh": "现在上午九点。", "en": "It is nine in the morning." },
+      { "zh": "我二十岁。", "en": "I am twenty years old." }
+    ]
+  },
+  {
+    "id": "04",
+    "title": "Family",
+    "level": 1,
+    "lines": [
+      { "zh": "我家有三个人：爸爸、妈妈和我。", "en": "There are three people in my family: dad, mom and me." },
+      { "zh": "我没有哥哥。", "en": "I do not have an older brother." },
+      { "zh": "我有一个妹妹。", "en": "I have a younger sister." },
+      { "zh": "我爱我的家。", "en": "I love my family." }
+    ]
+  },
+  {
+    "id": "05",
+    "title": "Food and drink",
+    "level": 1,
+    "lines": [
+      { "zh": "我喝茶，不喝咖啡。", "en": "I drink tea, not coffee." },
+      { "zh": "你吃米饭吗？", "en": "Do you eat rice?" },
+      { "zh": "我吃苹果。", "en": "I eat apples." },
+      { "zh": "这个苹果多少钱？", "en": "How much is this apple?" },
+      { "zh": "苹果三块钱。", "en": "The apples are three yuan." }
+    ]
+  },
+  {
+    "id": "06",
+    "title": "Weather",
+    "level": 1,
+    "lines": [
+      { "zh": "今天很热。", "en": "It is very hot today." },
+      { "zh": "明天很冷。", "en": "It will be very cold tomorrow." },
+      { "zh": "昨天下雨了。", "en": "It rained yesterday." },
+      { "zh": "现在上午十点。", "en": "It is ten in the morning." }
+    ]
+  },
+  {
+    "id": "07",
+    "title": "School",
+    "level": 2,
+    "lines": [
+      { "zh": "我是学生。", "en": "I am a student." },
+      { "zh": "我在学校学习汉语。", "en": "I study Chinese at school." },
+      { "zh": "我们的老师很好。", "en": "Our teacher is very kind." },
+      { "zh": "我喜欢看书。", "en": "I like reading." },
+      { "zh": "我也喜欢写字。", "en": "I also like writing characters." }
+    ]
+  },
+  {
+    "id": "08",
+    "title": "Places",
+    "level": 2,
+    "lines": [
+      { "zh": "我家在前面。", "en": "My home is in front." },
+      { "zh": "学校在医院后面。", "en": "The school is behind the hospital." },
+      { "zh": "商店在火车站旁边。", "en": "The shop is next to the train station." },
+      { "zh": "北京很大。", "en": "Beijing is very big." }
+    ]
+  },
+  {
+    "id": "09",
+    "title": "Questions",
+    "level": 2,
+    "lines": [
+      { "zh": "你叫什么名字？", "en": "What is your name?" },
+      { "zh": "你住在哪里？", "en": "Where do you live?" },
+      { "zh": "我住在北京。", "en": "I live in Beijing." },
+      { "zh": "你是哪国人？", "en": "Which country are you from?" }
+    ]
+  },
+  {
+    "id": "10",
+    "title": "Politeness",
+    "level": 2,
+    "lines": [
+      { "zh": "喂，你好！", "en": "Hello! (on the phone)" },
+      { "zh": "请问，你是老师吗？", "en": "Excuse me, are you a teacher?" },
+      { "zh": "对不起，我不是老师。", "en": "Sorry, I am not a teacher." },
+      { "zh": "没关系，再见！", "en": "It is okay, goodbye!" }
+    ]
+  }
+]
