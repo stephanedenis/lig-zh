@@ -14,6 +14,7 @@ so the annotation follows the font size and stays crisp.
 from __future__ import annotations
 
 import copy
+import csv
 import json
 import math
 from collections import defaultdict
@@ -31,7 +32,7 @@ ASSETS = ROOT / "assets"
 DIST = ROOT / "dist"
 BASE_FONT = ASSETS / "NotoSansSC-VF.ttf"
 
-VERSION = "0.1"
+VERSION = "0.2"
 FAMILY = "Lig-ZH"
 PLAIN_FAMILY = "Lig-ZH Plain"
 STYLE = "Regular"
@@ -52,8 +53,18 @@ PINYIN_SCALE = 0.22
 PINYIN_Y = -360
 PAD = 60
 
-#: Latin characters needed by the codes, plus Chinese punctuation.
+#: Gloss geometry: the meaning sits above the character, a little smaller
+#: than the pinyin code, and raises the ascent of the meaning fonts.
+GLOSS_SCALE = 0.17
+GLOSS_Y = 1015
+ASCENT_GLOSS = 1180
+
+#: Latin characters needed by the codes and by the glosses.
 LATIN = "abcdefghijklmnopqrstuvwxyz0123456789üê"
+GLOSS_CHARS = (
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    "àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŒÆ'’-–—?.!…"
+)
 PUNCTUATION = "，。！？：；、（）《》“”‘’…—· "
 
 
@@ -117,19 +128,19 @@ def _rename(font: TTFont, family: str, ps_name: str, description: str) -> None:
     font["OS/2"].achVendID = "LIGZ"
 
 
-def _set_metrics(font: TTFont, annotated: bool) -> None:
+def _set_metrics(font: TTFont, annotated: bool, ascent: int = 1000) -> None:
     head = font["head"]
     head.created = _timestamp()
     head.modified = _timestamp()
     if annotated:
-        font["hhea"].ascent = 1000
+        font["hhea"].ascent = ascent
         font["hhea"].descent = -450
         font["hhea"].lineGap = 0
         os2 = font["OS/2"]
-        os2.sTypoAscender = 1000
+        os2.sTypoAscender = ascent
         os2.sTypoDescender = -450
         os2.sTypoLineGap = 0
-        os2.usWinAscent = 1000
+        os2.usWinAscent = ascent
         os2.usWinDescent = 450
         os2.fsSelection |= 0x80
     os2 = font["OS/2"]
@@ -154,8 +165,8 @@ def _set_metrics(font: TTFont, annotated: bool) -> None:
         head.xMin, head.yMin, head.xMax, head.yMax = x_min, y_min, x_max, y_max
 
 
-def _code_width(font: TTFont, cmap: dict[int, str], code: str) -> float:
-    return sum(font["hmtx"][cmap[ord(char)]][0] * PINYIN_SCALE for char in code)
+def _text_width(font: TTFont, cmap: dict[int, str], text: str, scale: float) -> float:
+    return sum(font["hmtx"][cmap[ord(char)]][0] * scale for char in text)
 
 
 def _add_variant(
@@ -164,6 +175,7 @@ def _add_variant(
     char: str,
     code: str,
     advance: int,
+    gloss: str = "",
 ) -> None:
     base_name = cmap[ord(char)]
     han_advance = font["hmtx"][base_name][0]
@@ -179,7 +191,21 @@ def _add_variant(
     component.flags = 0
     glyph.components.append(component)
 
-    width = _code_width(font, cmap, code)
+    if gloss:
+        width = _text_width(font, cmap, gloss, GLOSS_SCALE)
+        x = math.floor((advance - width) / 2)
+        for char_code in gloss:
+            latin_name = cmap[ord(char_code)]
+            component = GlyphComponent()
+            component.glyphName = latin_name
+            component.transform = [[GLOSS_SCALE, 0], [0, GLOSS_SCALE]]
+            component.x = x
+            component.y = GLOSS_Y
+            component.flags = 0
+            glyph.components.append(component)
+            x += font["hmtx"][latin_name][0] * GLOSS_SCALE
+
+    width = _text_width(font, cmap, code, PINYIN_SCALE)
     x = math.floor((advance - width) / 2)
     for char_code in code:
         latin_name = cmap[ord(char_code)]
@@ -264,17 +290,77 @@ def _save(font: TTFont, ttf_path: Path, woff2_path: Path) -> None:
     font.flavor = None
 
 
-def build(lexicon_path: Path = DIST / "lexicon.json") -> dict:
-    lexicon = json.loads(lexicon_path.read_text(encoding="utf-8"))
+def _load_glosses(lang: str) -> dict[tuple[str, str], str]:
+    path = ROOT / "data" / "glosses.tsv"
+    out: dict[tuple[str, str], str] = {}
+    with path.open(encoding="utf-8") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            out[(row["char"], row["reading"])] = row[lang]
+    return out
+
+
+def _reading(code: str) -> str:
+    """``shi4a`` → ``shi4``; ``nü3d`` → ``nu:3`` (the CEDICT spelling)."""
+    return code[:-1].replace("ü", "u:")
+
+
+#: annotation → family, PostScript name, file stem, description
+FAMILIES = {
+    "code": (
+        FAMILY,
+        "LigZH-Regular",
+        "LigZH-Regular",
+        "A self-annotating Simplified Chinese font: pinyin, tone digit and "
+        "homophone letter under every character.",
+    ),
+    "fr": (
+        "Lig-ZH FR",
+        "LigZHFR-Regular",
+        "LigZHFR-Regular",
+        "A self-annotating Simplified Chinese font: the French meaning above "
+        "every character, the pinyin code below.",
+    ),
+    "en": (
+        "Lig-ZH EN",
+        "LigZHEN-Regular",
+        "LigZHEN-Regular",
+        "A self-annotating Simplified Chinese font: the English meaning above "
+        "every character, the pinyin code below.",
+    ),
+}
+
+
+def _build(annotation: str = "code") -> dict:
+    family, ps_name, stem, description = FAMILIES[annotation]
+    lexicon = json.loads((DIST / "lexicon.json").read_text(encoding="utf-8"))
     chars = list(lexicon["chars"])
+    glosses = _load_glosses(annotation) if annotation != "code" else {}
+    defaults = {char: lexicon["chars"][char]["default"] for char in chars}
+
+    def gloss_of(char: str, code: str) -> str:
+        if not glosses:
+            return ""
+        text = glosses.get((char, _reading(code)))
+        if text:
+            return text
+        return glosses.get((char, _reading(defaults[char])), "")
+
     unicodes = {ord(char) for char in chars}
     unicodes |= {ord(char) for char in LATIN}
     unicodes |= {ord(char) for char in PUNCTUATION}
     unicodes.add(0x3000)
+    if glosses:
+        used = {char for text in glosses.values() for char in text}
+        unicodes |= {ord(char) for char in used}
+        unicodes |= {ord(char) for char in GLOSS_CHARS}
 
     base = _subset_base(unicodes)
-    plain = copy.deepcopy(base)
     cmap = base.getBestCmap()
+    missing = sorted(
+        char for char in (GLOSS_CHARS if glosses else "") if ord(char) not in cmap
+    )
+    if missing:
+        raise ValueError(f"glyphes absents de la fonte de base : {''.join(missing)!r}")
 
     variants: dict[str, set[str]] = defaultdict(set)
     for char in chars:
@@ -289,30 +375,85 @@ def build(lexicon_path: Path = DIST / "lexicon.json") -> dict:
     for char in chars:
         han_advance = base["hmtx"][cmap[ord(char)]][0]
         widest = max(
-            (_code_width(base, cmap, code) for code in variants[char]),
+            (_text_width(base, cmap, code, PINYIN_SCALE) for code in variants[char]),
             default=0,
         )
+        if glosses:
+            widest = max(
+                widest,
+                max(
+                    _text_width(base, cmap, gloss_of(char, code), GLOSS_SCALE)
+                    for code in variants[char]
+                ),
+            )
         advances[char] = max(han_advance, math.ceil(widest) + PAD)
 
     plain_names = {char: cmap[ord(char)] for char in chars}
     for char in chars:
         for code in variants[char]:
-            _add_variant(base, cmap, char, code, advances[char])
+            _add_variant(base, cmap, char, code, advances[char], gloss_of(char, code))
 
     _set_cmap(base, chars, lexicon)
-    print("DEBUG tables", [(t.platformID, t.platEncID, t.format, len(t.cmap), t.cmap.get(ord("是")), t.cmap.get(ord("学")), t.cmap.get(ord("生"))) for t in base["cmap"].tables])
     features = _feature_text(lexicon, chars, variants, plain_names)
     addOpenTypeFeaturesFromString(base, features)
 
-    _rename(
-        base,
-        FAMILY,
-        "LigZH-Regular",
-        "A self-annotating Simplified Chinese font: pinyin, tone digit and "
-        "homophone letter under every character.",
-    )
-    _set_metrics(base, annotated=True)
+    _rename(base, family, ps_name, description)
+    _set_metrics(base, annotated=True, ascent=ASCENT_GLOSS if glosses else 1000)
 
+    DIST.mkdir(exist_ok=True)
+    ttf_path = DIST / f"{stem}.ttf"
+    woff2_path = DIST / f"{stem}.woff2"
+    _save(base, ttf_path, woff2_path)
+
+    stats = {
+        "family": family,
+        "glyphs": len(base.getGlyphOrder()),
+        "variants": sum(len(v) for v in variants.values()),
+        "rules": sum(len(w["targets"]) for w in lexicon["words"] if len(w["chars"]) > 1),
+        "ttf": ttf_path.stat().st_size,
+        "woff2": woff2_path.stat().st_size,
+        "ascent": base["hhea"].ascent,
+        "advance_min": min(advances.values()),
+        "advance_max": max(advances.values()),
+    }
+    if glosses:
+        used_glosses = [gloss_of(char, code) for char in chars for code in variants[char]]
+        stats["gloss_max"] = max((len(text) for text in used_glosses), default=0)
+        stats["gloss_avg"] = round(
+            sum(len(text) for text in used_glosses) / len(used_glosses), 1
+        )
+    return stats
+
+
+def _write_css() -> None:
+    faces = [
+        ("Lig-ZH", "LigZH-Regular.woff2"),
+        ("Lig-ZH FR", "LigZHFR-Regular.woff2"),
+        ("Lig-ZH EN", "LigZHEN-Regular.woff2"),
+        ("Lig-ZH Plain", "LigZHPlain-Regular.woff2"),
+    ]
+    css = "\n".join(
+        f"""@font-face {{
+  font-family: "{family}";
+  src: url("{file}") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}}"""
+        for family, file in faces
+    )
+    (DIST / "fonts.css").write_text(css + "\n", encoding="utf-8")
+
+
+def _build_plain() -> dict:
+    """The annotation-free subset, used by the `ss01` fallback and the site."""
+    lexicon = json.loads((DIST / "lexicon.json").read_text(encoding="utf-8"))
+    chars = list(lexicon["chars"])
+    unicodes = {ord(char) for char in chars}
+    unicodes |= {ord(char) for char in LATIN}
+    unicodes |= {ord(char) for char in PUNCTUATION}
+    unicodes.add(0x3000)
+    plain = _subset_base(unicodes)
     _rename(
         plain,
         PLAIN_FAMILY,
@@ -320,38 +461,18 @@ def build(lexicon_path: Path = DIST / "lexicon.json") -> dict:
         "The plain Noto Sans SC subset used by Lig-ZH for its annotations-off mode.",
     )
     _set_metrics(plain, annotated=False)
-
-    DIST.mkdir(exist_ok=True)
-    _save(base, DIST / "LigZH-Regular.ttf", DIST / "LigZH-Regular.woff2")
-    from fontTools.ttLib import TTFont as _T
-    _r = _T(DIST / "LigZH-Regular.ttf")
     _save(plain, DIST / "LigZHPlain-Regular.ttf", DIST / "LigZHPlain-Regular.woff2")
-
-    css = f"""@font-face {{
-  font-family: "Lig-ZH";
-  src: url("LigZH-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}}
-
-@font-face {{
-  font-family: "Lig-ZH Plain";
-  src: url("LigZHPlain-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}}
-"""
-    (DIST / "fonts.css").write_text(css, encoding="utf-8")
-
     return {
-        "glyphs": len(base.getGlyphOrder()),
-        "variants": sum(len(v) for v in variants.values()),
-        "rules": sum(len(w["targets"]) for w in lexicon["words"] if len(w["chars"]) > 1),
-        "ttf": (DIST / "LigZH-Regular.ttf").stat().st_size,
-        "woff2": (DIST / "LigZH-Regular.woff2").stat().st_size,
-        "plain_woff2": (DIST / "LigZHPlain-Regular.woff2").stat().st_size,
-        "advance_min": min(advances.values()),
-        "advance_max": max(advances.values()),
+        "family": PLAIN_FAMILY,
+        "glyphs": len(plain.getGlyphOrder()),
+        "ttf": (DIST / "LigZHPlain-Regular.ttf").stat().st_size,
+        "woff2": (DIST / "LigZHPlain-Regular.woff2").stat().st_size,
     }
+
+
+def build() -> dict:
+    """Build the three annotated families and the plain font."""
+    stats = {annotation: _build(annotation) for annotation in ("code", "fr", "en")}
+    stats["plain"] = _build_plain()
+    _write_css()
+    return stats

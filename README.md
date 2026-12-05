@@ -7,6 +7,10 @@ is replaced by a composite glyph: the character, then a small
 **pinyin + tone digit + homophone letter** code below the baseline. The text
 stays Chinese — it copies, searches and reads exactly as before.
 
+Two more families annotate the same characters with their **meaning**:
+**Lig-ZH FR** writes the French sense above the character, **Lig-ZH EN** the
+English one — the pinyin code stays below.
+
 - **Demo:** <https://stephanedenis.github.io/lig-zh/>
 - **Browser test:** <https://stephanedenis.github.io/lig-zh/test.html>
 - **Source:** <https://github.com/stephanedenis/lig-zh>
@@ -84,13 +88,18 @@ stays crisp.
 
 | File | What | Size |
 |---|---|---|
-| `dist/LigZH-Regular.woff2` | annotated font | **0.42 MB** |
+| `dist/LigZH-Regular.woff2` | pinyin code under the character | **0.42 MB** |
 | `dist/LigZH-Regular.ttf` | same, TrueType | 0.99 MB |
+| `dist/LigZHFR-Regular.woff2` | French meaning above, pinyin below | **0.45 MB** |
+| `dist/LigZHFR-Regular.ttf` | same, TrueType | 1.19 MB |
+| `dist/LigZHEN-Regular.woff2` | English meaning above, pinyin below | **0.45 MB** |
+| `dist/LigZHEN-Regular.ttf` | same, TrueType | 1.17 MB |
 | `dist/LigZHPlain-Regular.woff2` | plain Noto Sans SC subset | 0.37 MB |
 | `dist/fonts.css` | `@font-face` declarations | — |
 
-The annotated font has **5 540 glyphs**: 2 632 characters, 2 849 reading
-variants and the Latin/punctuation. The advance of a covered character grows
+The code font has **5 540 glyphs**: 2 632 characters, 2 849 reading variants
+and the Latin/punctuation. Each meaning font has 5 605 — the same variants plus
+the accented Latin the French glosses need. The advance of a covered character grows
 from 1 000 to at most 1 073 units (the longest code is eight characters), so
 the layout stays tight. The font's vertical metrics are 1 000 / −450 units:
 give the text a line height of **1.7 to 1.9** so the code does not collide with
@@ -136,6 +145,48 @@ on `ss01` in the annotated font:
 stays the annotated one, so prefer the plain font when you need a compact
 layout.
 
+## The meaning
+
+Two families carry the **sense** of the character, above it, in the language of
+the learner. The pinyin code stays below: one glyph, three levels.
+
+| Character | Lig-ZH | Lig-ZH FR | Lig-ZH EN |
+|---|---|---|---|
+| 是 | `shi4a` | **être** | **be** |
+| 行 | `xing2a` | **marcher** | **walk** |
+| 银 | `yin2a` | **argent** | **silver** |
+| 学 | `xue2a` | **étudier** | **learn** |
+
+The sense follows the **reading**, not just the character: 行 is *marcher /
+walk* alone, but the `calt` rule for 银行 switches it to *rang / row*. The gloss
+is a component of the variant glyph, exactly like the code.
+
+```css
+@font-face {
+  font-family: "Lig-ZH FR";
+  src: url("dist/LigZHFR-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+.meaning-fr {
+  font-family: "Lig-ZH FR", "Noto Sans SC", system-ui, sans-serif;
+  font-feature-settings: "calt" 1;
+  line-height: 2.1;
+}
+```
+
+The gloss is drawn at 17 % of the em, above the character; the ascent of the
+meaning fonts is 1 180 units (against 1 000), so give the text a line height of
+**1.9 to 2.2**. A cell widens only when its gloss is longer than the character:
+the median advance stays at 1 000 units, the longest gloss takes 1 422.
+
+The glosses come from **CC-CEDICT** (English) and **CFDICT** (French), one sense
+per reading, with the particles and the wrong automatic choices corrected by
+hand in `data/glosses-overrides.tsv`. The table is
+[`data/glosses.tsv`](data/glosses.tsv); the licences are in
+[`NOTICE.md`](NOTICE.md).
+
 ## Polyphony
 
 A font cannot parse Chinese. It knows the words it was taught. Lig-ZH carries
@@ -167,7 +218,7 @@ word is known.
 | Polyphony words | 368 |
 | Polyphony substitutions | 382 |
 | Erhua suffixes | 9 |
-| Annotated glyphs | 5 540 |
+| Annotated glyphs | 5 540 (code) · 5 605 (meaning) |
 
 The font covers the characters of the HSK 1–6 vocabulary. A character outside
 that set falls back to the system font, with no pinyin; the demo's paste box
@@ -206,17 +257,19 @@ build is reproducible.
 ### Structure
 
 ```
-assets/            Noto Sans SC variable + OFL
-data/hsk/          HSK 1–6 word lists (JSON)
-data/codes.tsv     the frozen reading codes
-data/lessons.json  ten short lessons (Chinese + English)
-src/ligzh/         syllables, data, codes, lexicon, font builder
-tools/             build_data.py, build_font.py
-tests/             pytest suite
-dist/              LigZH-Regular.*, LigZHPlain-Regular.*, fonts.css, lexicon.json
-web/               app.js, style.css
-index.html         the demo
-test.html          the browser test
+assets/                    Noto Sans SC variable font + OFL
+data/hsk/                  HSK 1–6 word lists (JSON)
+data/codes.tsv             the frozen reading codes
+data/glosses.tsv           French and English senses, one per reading
+data/glosses-overrides.tsv hand-written corrections for particles
+data/lessons.json          ten short lessons (Chinese + English)
+src/ligzh/                 syllables, data, codes, lexicon, font builder
+tools/                     build_data.py, build_glosses.py, build_font.py
+tests/                     pytest suite
+dist/                      LigZH*, LigZHFR*, LigZHEN* — TTF, WOFF2, fonts.css, lexicon.json
+web/                       app.js, style.css
+index.html                 the demo
+test.html                  the browser test
 ```
 
 ## Data and licenses
@@ -237,6 +290,11 @@ test.html          the browser test
 - **The code**: MIT — see [`LICENSE`](LICENSE).
 - **The data** (codes, lexicon, lessons): CC BY-SA 4.0 — see
   [`NOTICE.md`](NOTICE.md).
+- **The glosses**: [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict)
+  (CC BY-SA 4.0) for the English senses,
+  [CFDICT](https://chine.in/mandarin/dictionnaire/CFDICT/) in its translated
+  edition (CC BY-SA 3.0 / 4.0) for the French ones. The extracted table
+  `data/glosses.tsv` is CC BY-SA 4.0.
 - **The font files**: SIL OFL 1.1 — see [`OFL.txt`](OFL.txt).
 
 ## Limits
@@ -255,6 +313,10 @@ test.html          the browser test
   not the codes. Use the Table tab to copy a code.
 - **Small pinyin.** The code is drawn at 22 % of the em. At 16 px it is tiny;
   the font is meant for reading at 32 px and above, or with the size slider.
+- **One sense, not all senses.** A character has many meanings; the meaning
+  fonts show the first dictionary sense of its reading. 花 is *fleur / flower*,
+  not *dépenser / spend*. The gloss is an aid to reading, not a translation of
+  the text — and it is drawn from the dictionary, not from the sentence.
 - **Monochrome.** The tone digit is not coloured in the font. The demo's code
   table colours the digits in the UI; the font itself is one ink.
 - **Simplified only.** No traditional characters, no Cantonese, no ruby.

@@ -227,3 +227,68 @@ def test_font_size(font_path, built):
     assert font_path.stat().st_size < 2_000_000
     lexicon = built / "dist" / "lexicon.json"
     assert lexicon.stat().st_size < 3_000_000
+
+
+def test_meaning_metadata(font_fr):
+    assert font_fr["name"].getDebugName(1) == "Lig-ZH FR"
+    assert font_fr["name"].getDebugName(6) == "LigZHFR-Regular"
+    assert font_fr["hhea"].ascent == 1180
+    assert font_fr["OS/2"].sTypoAscender == 1180
+    assert font_fr["OS/2"].usWinAscent == 1180
+    assert font_fr["hhea"].descent == -450
+
+
+def test_meaning_glyph_has_three_levels(font_fr, root):
+    import csv
+
+    with (root / "data" / "glosses.tsv").open(encoding="utf-8") as handle:
+        glosses = {
+            (row["char"], row["reading"]): row["fr"]
+            for row in csv.DictReader(handle, delimiter="\t")
+        }
+    cmap = font_fr.getBestCmap()
+    glyph = font_fr["glyf"][cmap[ord("是")]]
+    assert glyph.numberOfContours == -1
+    assert glyph.yMax > 1000, "la glose doit dépasser le caractère"
+    assert glyph.yMin < -300, "le pinyin doit rester sous la ligne de base"
+    assert len(glyph.components) == 1 + len("shi4a") + len(glosses[("是", "shi4")])
+
+
+def test_meaning_calt(font_fr, font_fr_path):
+    cmap = font_fr.getBestCmap()
+    bank = shape(font_fr, font_fr_path, "银行")
+    assert bank[1] != cmap[ord("行")]
+    plain = shape(font_fr, font_fr_path, "银行", {"calt": False})
+    assert plain[1] == cmap[ord("行")]
+
+
+def test_meaning_advance(font_en):
+    cmap = font_en.getBestCmap()
+    advances = [font_en["hmtx"][cmap[ord(char)]][0] for char in "是学生银行音乐朋友"]
+    assert min(advances) >= 1000
+    assert max(advances) <= 1500
+
+
+def test_glosses_complete(root):
+    import csv
+
+    with (root / "data" / "glosses.tsv").open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    assert len(rows) == 2848
+    assert all(row["fr"] and row["en"] for row in rows)
+    assert all(row["fr"] != "?" and row["en"] != "?" for row in rows)
+    assert max(len(row["fr"]) for row in rows) <= 14
+    assert max(len(row["en"]) for row in rows) <= 14
+    with (root / "data" / "codes.tsv").open(encoding="utf-8") as handle:
+        codes = list(csv.DictReader(handle, delimiter="\t"))
+    assert len(rows) == len(codes)
+    assert {row["char"] for row in rows} == {row["char"] for row in codes}
+
+
+def test_meaning_fonts_differ(font_fr, font_en):
+    cmap_fr = font_fr.getBestCmap()
+    cmap_en = font_en.getBestCmap()
+    assert cmap_fr[ord("是")] == cmap_en[ord("是")]
+    fr = font_fr["glyf"][cmap_fr[ord("是")]]
+    en = font_en["glyf"][cmap_en[ord("是")]]
+    assert len(fr.components) != len(en.components) or fr.components[1].glyphName != en.components[1].glyphName

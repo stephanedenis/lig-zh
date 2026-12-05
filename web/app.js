@@ -20,6 +20,7 @@ const state = {
   lesson: '01',
   size: 44,
   plain: false,
+  annotation: 'code',
   tableMode: 'words',
   query: '',
   level: 0,
@@ -593,6 +594,26 @@ function applyPlain(value) {
   if (input) input.checked = state.plain;
 }
 
+/* ---------- annotation language ---------- */
+
+const ANNOTATION_LABEL = {
+  code: 'pinyin code',
+  fr: 'French meaning',
+  en: 'English meaning',
+};
+
+function applyAnnotation(value) {
+  state.annotation = ['fr', 'en'].includes(value) ? value : 'code';
+  document.body.dataset.annotation = state.annotation;
+  $$('.annotation-switch button').forEach((button) => {
+    const on = button.dataset.annotation === state.annotation;
+    button.classList.toggle('active', on);
+    button.setAttribute('aria-pressed', String(on));
+  });
+  const note = $('#annotation-note');
+  if (note) note.textContent = ANNOTATION_LABEL[state.annotation];
+}
+
 /* ---------- boot ---------- */
 
 function bind() {
@@ -616,6 +637,9 @@ function bind() {
   });
   $('#size').addEventListener('input', (event) => applySize(event.target.value));
   $('#plain').addEventListener('change', (event) => applyPlain(event.target.checked));
+  $$('.annotation-switch button').forEach((button) => {
+    button.addEventListener('click', () => applyAnnotation(button.dataset.annotation));
+  });
 
   document.addEventListener('click', (event) => {
     const speak = event.target.closest('[data-speak]');
@@ -658,6 +682,7 @@ async function init() {
   setupPaste();
   applySize(state.size);
   applyPlain(state.plain);
+  applyAnnotation(state.annotation);
   newQuiz();
   showView(window.location.hash.replace('#', '') || 'read');
 }

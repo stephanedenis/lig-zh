@@ -57,3 +57,26 @@ def font(font_path: Path):
     from fontTools.ttLib import TTFont
 
     return TTFont(font_path)
+
+@pytest.fixture(scope="session")
+def font_fr_path(built: Path) -> Path:
+    return built / "dist" / "LigZHFR-Regular.ttf"
+
+
+@pytest.fixture(scope="session")
+def font_en_path(built: Path) -> Path:
+    return built / "dist" / "LigZHEN-Regular.ttf"
+
+
+@pytest.fixture(scope="session")
+def font_fr(font_fr_path):
+    from fontTools.ttLib import TTFont
+
+    return TTFont(font_fr_path)
+
+
+@pytest.fixture(scope="session")
+def font_en(font_en_path):
+    from fontTools.ttLib import TTFont
+
+    return TTFont(font_en_path)

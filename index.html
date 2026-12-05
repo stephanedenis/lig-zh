@@ -38,10 +38,16 @@
       <section class="hero">
         <p class="eyebrow">A self-annotating Chinese font · HSK 1–6</p>
         <h1>Read Chinese,<br><em>with its sound.</em></h1>
-        <p class="lede">Every character carries its pinyin, its tone digit and a letter that tells homophones apart — right under the character, in the font itself. The text stays Chinese: it copies, searches and reads exactly as before.</p>
+        <p class="lede">Every character carries its pinyin, its tone digit and a letter that tells homophones apart — right under the character, in the font itself. The text stays Chinese: it copies, searches and reads exactly as before. Two more families put the <strong>French</strong> or <strong>English</strong> meaning above the character, the pinyin staying below.</p>
         <div class="hero-sample hanzi" id="hero-sample" lang="zh-Hans">我是学生。</div>
         <p class="hero-code" id="hero-code" aria-label="Pinyin codes"></p>
         <p class="hero-en">I am a student.</p>
+        <div class="annotation-switch" role="group" aria-label="Annotation">
+          <span class="annotation-label">Annotation</span>
+          <button type="button" class="active" data-annotation="code" aria-pressed="true">pinyin</button>
+          <button type="button" data-annotation="fr" aria-pressed="false">français</button>
+          <button type="button" data-annotation="en" aria-pressed="false">english</button>
+        </div>
         <div class="hero-actions">
           <button class="button primary" type="button" data-jump="read">Read a lesson</button>
           <button class="button" type="button" data-jump="paste">Try your own text</button>
@@ -122,6 +128,11 @@
             <span class="how-number">04</span>
             <h3>The word chooses the reading</h3>
             <p>A font cannot parse Chinese, so it knows the words it was taught. A <code>calt</code> rule switches the glyph inside the 5 000 HSK words: <strong>银行</strong> is <em>háng</em>, <strong>音乐</strong> is <em>yuè</em>, <strong>便宜</strong> is <em>pián yi</em>.</p>
+          </article>
+          <article class="how-card">
+            <span class="how-number">05</span>
+            <h3>The meaning, above</h3>
+            <p>Two more families place the sense above the character — <strong>Lig-ZH FR</strong> in French, <strong>Lig-ZH EN</strong> in English — and keep the pinyin code below. One sense per reading: <strong>行</strong> is <em>marcher</em> alone, <em>rang</em> in <strong>银行</strong>. The switch under the sample turns them on.</p>
           </article>
         </div>
       </section>
@@ -309,8 +320,8 @@
 
   <footer class="site-footer">
     <div class="footer-main">
-      <p class="footer-title"><span class="seal small" aria-hidden="true">字音</span> <strong>Lig-ZH</strong> 0.1</p>
-      <p>2 632 characters · 5 000 HSK words · 2 848 codes · 382 polyphony rules.</p>
+      <p class="footer-title"><span class="seal small" aria-hidden="true">字音</span> <strong>Lig-ZH</strong> 0.2</p>
+      <p>2 632 characters · 5 000 HSK words · 2 848 codes · 382 polyphony rules · 3 annotations.</p>
       <p class="footer-small">The font is a derivative of <a href="https://fonts.google.com/noto/specimen/Noto+Sans+SC" rel="noopener">Noto Sans SC</a>, under the SIL OFL 1.1. The code is MIT; the data is CC BY-SA 4.0. Built with fontTools, HarfBuzz and wordfreq.</p>
     </div>
     <div class="footer-links">

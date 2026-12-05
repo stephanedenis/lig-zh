@@ -28,6 +28,12 @@ def test_files_exist(root):
         "dist/LigZH-Regular.woff2",
         "dist/LigZHPlain-Regular.ttf",
         "dist/LigZHPlain-Regular.woff2",
+        "dist/LigZHFR-Regular.ttf",
+        "dist/LigZHFR-Regular.woff2",
+        "dist/LigZHEN-Regular.ttf",
+        "dist/LigZHEN-Regular.woff2",
+        "data/glosses.tsv",
+        "data/glosses-overrides.tsv",
         "data/lessons.json",
         "data/codes.tsv",
         "web/style.css",
@@ -43,6 +49,8 @@ def test_html(root):
     assert '<html lang="en">' in html
     assert "Lig-ZH" in html
     assert "Lig-ZH Plain" in html
+    assert "Lig-ZH FR" in html
+    assert "Lig-ZH EN" in html
     assert "2 632" in html
     assert "5 000" in html
     assert "shi4a" in html
@@ -71,8 +79,12 @@ def test_fonts_css(root):
     assert '@font-face' in css
     assert 'font-family: "Lig-ZH"' in css
     assert 'font-family: "Lig-ZH Plain"' in css
+    assert 'font-family: "Lig-ZH FR"' in css
+    assert 'font-family: "Lig-ZH EN"' in css
     assert "LigZH-Regular.woff2" in css
     assert "LigZHPlain-Regular.woff2" in css
+    assert "LigZHFR-Regular.woff2" in css
+    assert "LigZHEN-Regular.woff2" in css
 
 
 def test_js_syntax(root):

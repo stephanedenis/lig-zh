@@ -460,3 +460,32 @@ body.plain .hero-code { display: none; }
 .tone-example code { font-size: 9.5px; }
 .test-tone-chart { margin: 1.2rem 0 1rem; }
 @media (max-width: 860px) { .tone-list { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- annotation language: pinyin code, French meaning, English meaning ---------- */
+.annotation-switch {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem;
+  margin: 1.1rem 0 0; padding: 0.22rem 0.3rem 0.22rem 0.75rem;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--white);
+}
+.annotation-label {
+  margin-right: 0.3rem; font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.09em; color: var(--muted);
+}
+.annotation-switch button {
+  border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  font-family: var(--sans); font-size: 11px; padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+}
+.annotation-switch button:hover { color: var(--ink); background: var(--paper-2); }
+.annotation-switch button.active { background: var(--cinnabar); color: #fff; }
+
+body[data-annotation="fr"]:not(.plain) .hanzi {
+  font-family: "Lig-ZH FR", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+body[data-annotation="en"]:not(.plain) .hanzi {
+  font-family: "Lig-ZH EN", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+body[data-annotation="fr"]:not(.plain) .hero-sample,
+body[data-annotation="fr"]:not(.plain) .line .hanzi,
+body[data-annotation="en"]:not(.plain) .hero-sample,
+body[data-annotation="en"]:not(.plain) .line .hanzi { line-height: 2.1; }

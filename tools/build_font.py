@@ -16,9 +16,16 @@ from ligzh.font import build  # noqa: E402
 def main() -> int:
     stats = build()
     print(json.dumps(stats, ensure_ascii=False, indent=2))
-    print(f"TTF   {stats['ttf'] / 1e6:.2f} MB")
-    print(f"WOFF2 {stats['woff2'] / 1e6:.2f} MB")
-    print(f"plain {stats['plain_woff2'] / 1e6:.2f} MB")
+    for key in ("code", "fr", "en", "plain"):
+        item = stats[key]
+        line = f"{item['family']:<16} TTF {item['ttf'] / 1e6:5.2f} MB"
+        if "woff2" in item:
+            line += f"  WOFF2 {item['woff2'] / 1e6:5.2f} MB"
+        if "advance_max" in item:
+            line += f"  avance max {item['advance_max']}"
+        if "gloss_max" in item:
+            line += f"  glose max {item['gloss_max']}"
+        print(line)
     return 0
 
 

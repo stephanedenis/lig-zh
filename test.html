@@ -38,7 +38,7 @@
 <body>
 <h1>Lig-ZH — browser test</h1>
 <p class="nav-links"><a href="index.html">← Lig-ZH</a> · <a href="https://stephanedenis.github.io/fonofonts/">Fonofonts</a></p>
-<p>This page checks the two things a browser can check without a shaping engine: that the two font files load, and that the annotated glyphs carry the pinyin code (a wider advance, which <code>ss01</code> removes). The polyphony rules themselves are covered by the Python + HarfBuzz tests.</p>
+<p>This page checks what a browser can check without a shaping engine: that the four font files load, that the annotated glyphs carry the pinyin code (a wider advance, which <code>ss01</code> removes), and that the meaning fonts really add a line above the character. The polyphony rules themselves are covered by the Python + HarfBuzz tests.</p>
 
       <section class="tone-chart test-tone-chart" id="tone-chart test-tone-chart" aria-labelledby="tone-chart test-tone-chart-title">
         <div class="tone-chart test-tone-chart-head">
@@ -92,12 +92,39 @@
 
   await document.fonts.load('64px "Lig-ZH"');
   await document.fonts.load('64px "Lig-ZH Plain"');
+  await document.fonts.load('64px "Lig-ZH FR"');
+  await document.fonts.load('64px "Lig-ZH EN"');
 
   const loaded = document.fonts.check('64px "Lig-ZH"');
   add('Lig-ZH loads', loaded, loaded ? 'document.fonts.check returns true' : 'the annotated font did not load');
 
   const plainLoaded = document.fonts.check('64px "Lig-ZH Plain"');
   add('Lig-ZH Plain loads', plainLoaded, plainLoaded ? 'document.fonts.check returns true' : 'the plain font did not load');
+
+  const frLoaded = document.fonts.check('64px "Lig-ZH FR"');
+  add('Lig-ZH FR loads', frLoaded, frLoaded ? 'document.fonts.check returns true' : 'the French meaning font did not load');
+
+  const enLoaded = document.fonts.check('64px "Lig-ZH EN"');
+  add('Lig-ZH EN loads', enLoaded, enLoaded ? 'document.fonts.check returns true' : 'the English meaning font did not load');
+
+  const lineHeight = (family) => {
+    const span = document.createElement('span');
+    span.textContent = '\u7a97';
+    span.style.cssText = `position:absolute;left:-9999px;top:0;font-size:64px;line-height:normal;font-family:${family};`;
+    document.body.appendChild(span);
+    const height = span.getBoundingClientRect().height;
+    span.remove();
+    return height;
+  };
+  const codeHeight = lineHeight('"Lig-ZH"');
+  const frHeight = lineHeight('"Lig-ZH FR"');
+  add('The meaning raises the line', frHeight > codeHeight * 1.05,
+    `Lig-ZH FR line box ${frHeight.toFixed(1)} px vs Lig-ZH ${codeHeight.toFixed(1)} px`);
+
+  const frWide = measure('傍', '"Lig-ZH FR"');
+  const codeWide = measure('傍', '"Lig-ZH"');
+  add('A long meaning widens the glyph', frWide > codeWide * 1.02,
+    `傍: FR ${frWide.toFixed(1)} px vs code ${codeWide.toFixed(1)} px`);
 
   const annotated = measure('窗', '"Lig-ZH"');
   const plain = measure('窗', '"Lig-ZH Plain"');
@@ -123,6 +150,14 @@
     card.innerHTML = `<div class="label">${text}</div><div class="hanzi" lang="zh-Hans">${text}</div>`;
     holder.appendChild(card);
   });
+
+  [['"Lig-ZH"', 'pinyin code'], ['"Lig-ZH FR"', 'français'], ['"Lig-ZH EN"', 'english']]
+    .forEach(([family, label]) => {
+      const card = document.createElement('div');
+      card.className = 'sample';
+      card.innerHTML = `<div class="label">${label}</div><div class="hanzi" style='font-family:${family};font-size:56px;line-height:2.1' lang="zh-Hans">我是学生</div>`;
+      holder.appendChild(card);
+    });
 
   const report = {
     url: location.href,
