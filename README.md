@@ -10,6 +10,8 @@ stays Chinese — it copies, searches and reads exactly as before.
 - **Demo:** <https://stephanedenis.github.io/lig-zh/>
 - **Browser test:** <https://stephanedenis.github.io/lig-zh/test.html>
 - **Source:** <https://github.com/stephanedenis/lig-zh>
+- **Family:** <https://stephanedenis.github.io/fonofonts/> — the three Lig fonts
+  (fr, en, zh) in one place.
 
 This is the Chinese member of the **Lig** family, after
 [Lig-FR](https://github.com/stephanedenis/lig-fr) and
