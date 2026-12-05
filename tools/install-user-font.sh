@@ -84,10 +84,14 @@ if [[ ${#PROFILES[@]} -eq 0 ]]; then
   exit 0
 fi
 
-if [[ -e "$HOME/.config/google-chrome/SingletonLock" || -e "$HOME/.config/chromium/SingletonLock" ]]; then
+# SingletonLock est un lien symbolique vers « hôte-pid » : -e suit le lien et
+# renvoie faux alors que Chrome tourne, d'où le test sur -L.
+if [[ -L "$HOME/.config/google-chrome/SingletonLock" || -e "$HOME/.config/google-chrome/SingletonLock" \
+   || -L "$HOME/.config/chromium/SingletonLock" || -e "$HOME/.config/chromium/SingletonLock" ]]; then
   echo
-  echo "Chrome tourne : ferme-le puis relance ce script pour le réglage Chrome,"
-  echo "ou choisis « $FAMILY » dans chrome://settings/fonts → Chinois (simplifié)."
+  echo "Chrome tourne : ferme-le puis relance ce script pour le réglage Chrome."
+  echo "(Chrome n'expose pas les polices par écriture dans ses réglages ; c'est"
+  echo " le pref webkit.webprefs.fonts.*.Hans que ce script écrit.)"
   exit 0
 fi
 

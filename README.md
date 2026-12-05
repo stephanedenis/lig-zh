@@ -203,14 +203,17 @@ Chrome read a hyphen in a family name as a style separator, and a hyphenated
 name then matches nothing when asked for as a system font. It adds a fontconfig
 rule so Chinese patterns prefer it, runs `fc-cache`, and sets Chrome's
 per-script font for Chinese (Simplified) to `LigZH FR`. Chrome must be closed
-for that last step: the script says so and skips it otherwise; the same setting
-is one click in `chrome://settings/fonts`.
+for that last step: the script says so and skips it otherwise. Chrome's own
+font settings only expose the four generic families, not the per-script ones,
+so the script writes `webkit.webprefs.fonts.*.Hans` directly.
 
 Characters outside the 2 632 covered ones fall back to the system CJK font, so
 the page keeps working; the annotation simply stops at the edge of the HSK set.
-To undo, pick another font in `chrome://settings/fonts` and delete
+To undo, delete the `Hans` entries under `webkit.webprefs.fonts` in Chrome's
+`Preferences` (Chrome closed), or simply delete
 `~/.local/share/fonts/LigZHFR-Regular.ttf` and
-`~/.config/fontconfig/conf.d/60-lig-zh-fr.conf`.
+`~/.config/fontconfig/conf.d/60-lig-zh-fr.conf`; Chrome then falls back to the
+system CJK font.
 
 ## Polyphony
 
