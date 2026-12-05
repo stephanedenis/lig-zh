@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 NODE ?= node
 
-.PHONY: build data glosses font test check site clean
+.PHONY: build data glosses font test check site user-font clean
 
 build: data glosses font
 
@@ -22,6 +22,9 @@ check: test
 
 site:
 	$(PY) -m http.server 8000
+
+user-font:
+	tools/install-user-font.sh
 
 clean:
 	rm -f dist/lexicon.json dist/fonts.css dist/LigZH*.ttf dist/LigZH*.woff2

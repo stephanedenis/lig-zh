@@ -38,6 +38,7 @@ def test_files_exist(root):
         "data/codes.tsv",
         "web/style.css",
         "web/app.js",
+        "tools/install-user-font.sh",
     ):
         assert (root / relative).exists(), relative
     for level in range(1, 7):
@@ -155,7 +156,7 @@ def test_licenses(root):
 
 def test_build_files(root):
     makefile = (root / "Makefile").read_text(encoding="utf-8")
-    for target in ("build:", "data:", "font:", "test:", "site:"):
+    for target in ("build:", "data:", "font:", "test:", "site:", "user-font:"):
         assert target in makefile
     pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
     assert "ligzh" in pyproject

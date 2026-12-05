@@ -187,6 +187,31 @@ hand in `data/glosses-overrides.tsv`. The table is
 [`data/glosses.tsv`](data/glosses.tsv); the licences are in
 [`NOTICE.md`](NOTICE.md).
 
+## Install on the desktop
+
+`tools/install-user-font.sh` installs the French meaning font in the user
+profile and points Chrome at it for Simplified Chinese:
+
+```bash
+make build
+make user-font
+```
+
+The script copies `dist/LigZHFR-Regular.ttf` to `~/.local/share/fonts` under
+the family name **LigZH FR** — without the hyphen, because fontconfig and
+Chrome read a hyphen in a family name as a style separator, and a hyphenated
+name then matches nothing when asked for as a system font. It adds a fontconfig
+rule so Chinese patterns prefer it, runs `fc-cache`, and sets Chrome's
+per-script font for Chinese (Simplified) to `LigZH FR`. Chrome must be closed
+for that last step: the script says so and skips it otherwise; the same setting
+is one click in `chrome://settings/fonts`.
+
+Characters outside the 2 632 covered ones fall back to the system CJK font, so
+the page keeps working; the annotation simply stops at the edge of the HSK set.
+To undo, pick another font in `chrome://settings/fonts` and delete
+`~/.local/share/fonts/LigZHFR-Regular.ttf` and
+`~/.config/fontconfig/conf.d/60-lig-zh-fr.conf`.
+
 ## Polyphony
 
 A font cannot parse Chinese. It knows the words it was taught. Lig-ZH carries
