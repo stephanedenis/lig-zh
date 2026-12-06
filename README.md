@@ -201,7 +201,10 @@ The script copies `dist/LigZHFR-Regular.ttf` to `~/.local/share/fonts` under
 the family name **LigZH FR** — without the hyphen, because fontconfig and
 Chrome read a hyphen in a family name as a style separator, and a hyphenated
 name then matches nothing when asked for as a system font. It adds a fontconfig
-rule so Chinese patterns prefer it, runs `fc-cache`, and sets Chrome's
+rule so Chinese patterns prefer it, aliases the families Chinese sites ask for
+— `PingFang SC`, `Microsoft YaHei`, `Noto Sans SC`, `Hiragino Sans GB`,
+`Source Han Sans SC`, `SimHei`… — with the original family kept behind for the
+characters outside the 2 632 covered ones, runs `fc-cache`, and sets Chrome's
 per-script font for Chinese (Simplified) to `LigZH FR`. Chrome must be closed
 for that last step: the script says so and skips it otherwise. Chrome's own
 font settings only expose the four generic families, not the per-script ones,

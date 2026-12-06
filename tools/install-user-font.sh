@@ -54,9 +54,7 @@ cat > "$CONF_FILE" <<'XML'
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
 <fontconfig>
-  <!-- Le chinois prend LigZH FR (sens français au-dessus du caractère,
-       pinyin dessous) quand une police générique est demandée. Le latin
-       reste inchangé : la règle ne vise que les motifs étiquetés zh. -->
+  <!-- Le chinois prend LigZH FR quand une famille générique est demandée. -->
   <match target="pattern">
     <test name="lang" compare="contains"><string>zh</string></test>
     <test name="family" compare="eq"><string>sans-serif</string></test>
@@ -67,6 +65,21 @@ cat > "$CONF_FILE" <<'XML'
     <test name="family" compare="eq"><string>system-ui</string></test>
     <edit name="family" mode="prepend" binding="strong"><string>LigZH FR</string></edit>
   </match>
+
+  <!-- Les sites chinois demandent presque toujours une de ces familles : on
+       les préfixe avec LigZH FR. La famille demandée reste derrière, donc les
+       caractères hors des 2 632 HSK gardent leur glyphe chinois. -->
+  <alias binding="same"><family>PingFang SC</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>Hiragino Sans GB</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>Microsoft YaHei</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>Noto Sans SC</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>Source Han Sans SC</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>Source Han Sans CN</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>Noto Sans CJK SC</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>SimHei</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>Heiti SC</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>STHeiti</family><prefer><family>LigZH FR</family></prefer></alias>
+  <alias binding="same"><family>WenQuanYi Micro Hei</family><prefer><family>LigZH FR</family></prefer></alias>
 </fontconfig>
 XML
 
