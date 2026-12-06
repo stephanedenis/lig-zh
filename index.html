@@ -137,6 +137,64 @@
         </div>
       </section>
 
+      <section class="how install" id="install" aria-labelledby="install-title">
+        <div class="section-head">
+          <p class="eyebrow">Desktop</p>
+          <h2 id="install-title">Install the font</h2>
+        </div>
+        <div class="how-grid">
+          <article class="how-card">
+            <span class="how-number">01</span>
+            <h3>Download</h3>
+            <p>
+              <strong>Lig-ZH FR</strong> — French meaning above, pinyin below:
+              <a href="dist/LigZHFR-Regular.ttf" download>LigZHFR-Regular.ttf</a><br>
+              <strong>Lig-ZH EN</strong> — English meaning:
+              <a href="dist/LigZHEN-Regular.ttf" download>LigZHEN-Regular.ttf</a><br>
+              <strong>Lig-ZH</strong> — pinyin code only:
+              <a href="dist/LigZH-Regular.ttf" download>LigZH-Regular.ttf</a>
+            </p>
+            <p class="hint">SIL OFL 1.1. The files cover the 2 632 HSK characters;
+              everything else falls back to the system Chinese font.</p>
+          </article>
+          <article class="how-card">
+            <span class="how-number">02</span>
+            <h3>Install it</h3>
+            <pre><code>mkdir -p ~/.local/share/fonts
+cp LigZH*.ttf ~/.local/share/fonts/
+fc-cache -f -v</code></pre>
+            <p class="hint">macOS: drop the files into <code>~/Library/Fonts</code>.
+              Windows: right-click → Install.</p>
+          </article>
+          <article class="how-card">
+            <span class="how-number">03</span>
+            <h3>Use it in CSS</h3>
+            <pre><code>.chinese {
+  font-family: "Lig-ZH FR", sans-serif;
+  line-height: 2.1;
+}</code></pre>
+            <p class="hint">The installed families are
+              <code>"Lig-ZH FR"</code>, <code>"Lig-ZH EN"</code> and
+              <code>"Lig-ZH"</code>.</p>
+          </article>
+          <article class="how-card">
+            <span class="how-number">04</span>
+            <h3>Make it Chrome’s Chinese font</h3>
+            <p>Chrome keeps a per-script font preference that its settings page
+              does not expose. The repository’s script writes it, aliases the
+              families Chinese sites ask for, and refreshes the cache:</p>
+            <pre><code>git clone --depth 1 \
+  https://github.com/stephanedenis/lig-zh
+cd lig-zh
+tools/install-user-font.sh</code></pre>
+            <p class="hint">Chrome must be closed for the last step. The installed
+              family is “LigZH FR”, without the hyphen: fontconfig and Chrome
+              read a hyphen in a family name as a style separator. Needs Python 3
+              with fontTools.</p>
+          </article>
+        </div>
+      </section>
+
       <section class="legend" aria-labelledby="legend-title">
         <div class="section-head">
           <p class="eyebrow">The code</p>

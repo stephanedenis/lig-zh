@@ -489,3 +489,13 @@ body[data-annotation="fr"]:not(.plain) .hero-sample,
 body[data-annotation="fr"]:not(.plain) .line .hanzi,
 body[data-annotation="en"]:not(.plain) .hero-sample,
 body[data-annotation="en"]:not(.plain) .line .hanzi { line-height: 2.1; }
+
+/* ---------- install ---------- */
+.install .how-card { min-width: 0; }
+.install pre {
+  margin: 0.45rem 0 0.6rem; padding: 0.7rem 0.9rem; overflow-x: auto; max-width: 100%;
+  border-radius: 8px; background: #1c1b19; color: #f6f1e7;
+  font-size: 11px; line-height: 1.5;
+}
+.install pre code { background: none; color: inherit; padding: 0; }
+.install .hint { margin: 0.5rem 0 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); }
