@@ -181,8 +181,9 @@ fc-cache -f -v</code></pre>
             <span class="how-number">04</span>
             <h3>Make it Chrome’s Chinese font</h3>
             <p>Chrome keeps a per-script font preference that its settings page
-              does not expose. The repository’s script writes it, aliases the
-              families Chinese sites ask for, and refreshes the cache:</p>
+              does not expose. The repository’s script writes it for the
+              <strong>French meaning family</strong>, aliases the families
+              Chinese sites ask for, and refreshes the cache:</p>
             <pre><code>git clone --depth 1 \
   https://github.com/stephanedenis/lig-zh
 cd lig-zh
@@ -190,7 +191,8 @@ tools/install-user-font.sh</code></pre>
             <p class="hint">Chrome must be closed for the last step. The installed
               family is “LigZH FR”, without the hyphen: fontconfig and Chrome
               read a hyphen in a family name as a style separator. Needs Python 3
-              with fontTools.</p>
+              with fontTools. For the English family, point the script’s
+              <code>FONT_SRC</code> at <code>dist/LigZHEN-Regular.ttf</code>.</p>
           </article>
         </div>
       </section>
